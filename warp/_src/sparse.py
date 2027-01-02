@@ -1424,8 +1424,8 @@ def bsr_set_from_triplets(
 
     Args:
         dest: Sparse matrix to populate.
-        rows: Row index for each non-zero.
-        columns: Columns index for each non-zero.
+        rows: Contiguous array of row indices, one per non-zero.
+        columns: Contiguous array of column indices, one per non-zero.
         values: Block values for each non-zero. Must be contiguous and either a one-dimensional array with data type
           identical to the ``dest`` matrix's block type, or a 3d array with data type equal to the ``dest`` matrix's
           scalar type.
@@ -1484,6 +1484,9 @@ def bsr_set_from_triplets(
 
     if rows.dtype != wp.int32 or columns.dtype != wp.int32:
         raise TypeError("Rows and columns arrays must be of type int32")
+
+    if not rows.is_contiguous or not columns.is_contiguous:
+        raise ValueError("Rows and columns arrays must be contiguous")
 
     if count is not None:
         if count.device != rows.device:
@@ -1804,8 +1807,8 @@ def bsr_from_triplets(
     Args:
         rows_of_blocks: Number of rows of blocks.
         cols_of_blocks: Number of columns of blocks.
-        rows: Row index for each non-zero.
-        columns: Columns index for each non-zero.
+        rows: Contiguous array of row indices, one per non-zero.
+        columns: Contiguous array of column indices, one per non-zero.
         values: Block values for each non-zero. Must be contiguous and either a one-dimensional array with data type
           identical to the matrix block type, or a 3d array with data type equal to the matrix scalar type.
         prune_numerical_zeros: If ``True``, will ignore the zero-valued blocks.

@@ -191,6 +191,11 @@ def test_bsr_from_triplets(test, device):
     )
     test.assertEqual(bsr.nnz, 0)
 
+    with test.assertRaisesRegex(ValueError, "Rows and columns arrays must be contiguous"):
+        bsr_set_from_triplets(bsr, rows[::2], cols[: n // 2], values=None)
+    with test.assertRaisesRegex(ValueError, "Rows and columns arrays must be contiguous"):
+        bsr_set_from_triplets(bsr, rows[: n // 2], cols[::2], values=None)
+
     # test passing indices with wrong data ty[e]
     rows = wp.array(rows.numpy().astype(float), dtype=float, device=device)
     cols = wp.array(cols.numpy().astype(float), dtype=float, device=device)
